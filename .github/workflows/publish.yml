@@ -6,11 +6,12 @@ on:
       - "v*"
   workflow_dispatch:
 
-# crates.io Trusted Publishing (OIDC) — no long-lived CRATES_TOKEN.
-# Must match the Trusted Publisher config on
-# https://crates.io/crates/sorug/settings (workflow: publish.yml).
-# If that config lists a GitHub Environment name, add matching
-# `environment: <name>` under the job below.
+# Prefer crates.io Trusted Publishing (OIDC). Falls back to the long-lived
+# `CRATES_TOKEN` secret when Trusted Publishing is not configured for this
+# repository name (e.g. after a GitHub rename: hocestnonsatis → anilozdev).
+# Trusted Publisher config: https://crates.io/crates/sorug/settings
+# (workflow: publish.yml). If that config lists a GitHub Environment name,
+# add matching `environment: <name>` under the job below.
 
 permissions:
   contents: read
@@ -27,10 +28,16 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Verify package
         run: cargo publish --dry-run
-      - name: Authenticate with crates.io
+      - name: Authenticate with crates.io (Trusted Publishing)
         id: auth
+        continue-on-error: true
         uses: rust-lang/crates-io-auth-action@v1
       - name: Publish to crates.io
         env:
-          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
-        run: cargo publish
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outcome == 'success' && steps.auth.outputs.token || secrets.CRATES_TOKEN }}
+        run: |
+          if [ -z "${CARGO_REGISTRY_TOKEN}" ]; then
+            echo "::error::No crates.io token. Update Trusted Publishing for this repo on crates.io, or set the CRATES_TOKEN secret."
+            exit 1
+          fi
+          cargo publish
