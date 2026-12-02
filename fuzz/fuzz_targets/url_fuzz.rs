@@ -100,7 +100,7 @@ fuzz_target!(|data: &[u8]| {
                 || is_known_rust_url_arabic_punct_idna(s, r.as_str())
                 || is_known_rust_url_disallowed_idna(s, r.as_str())
                 || is_known_rust_url_bidi_idna(s, r.as_str())
-                || is_known_rust_url_zwnj_idna(s, r.as_str())
+                || is_known_rust_url_format_char_idna(s, r.as_str())
             {
                 return;
             }
@@ -516,10 +516,16 @@ fn is_known_rust_url_bidi_idna(input: &str, servo_href: &str) -> bool {
     has_ext && has_classic_rtl
 }
 
-/// rust-url accepts ZWNJ (U+200C) in labels that fail UTS #46 CheckJoiners /
-/// ContextJ (e.g. NKo + Arabic). Node/ada / sorug reject; Arabic↔Arabic and
-/// Arabic↔Syriac remain accepted on both sides.
-fn is_known_rust_url_zwnj_idna(input: &str, servo_href: &str) -> bool {
+/// rust-url accepts UTS #46 ignored / joiner format chars that Node/ada / sorug
+/// reject when they appear in IDNA hosts:
+/// - ZWNJ (U+200C) / ZWJ (U+200D) outside ContextJ (CheckJoiners)
+/// - ZWSP (U+200B), soft hyphen, WJ, BOM, variation selectors littered inside
+///   an `xn--` ACE label (percent-encoded or literal) — Node `domainToASCII`
+///   returns empty; rust-url strips/ignores and keeps the ACE
+///
+/// Non-ACE ZWSP (e.g. `goo%E2%80%8Bgoo.com` → `googoo.com`) is accepted on all
+/// sides and never hits this `(Err, Ok)` branch.
+fn is_known_rust_url_format_char_idna(input: &str, servo_href: &str) -> bool {
     if !servo_href.contains("xn--") {
         return false;
     }
@@ -527,7 +533,19 @@ fn is_known_rust_url_zwnj_idna(input: &str, servo_href: &str) -> bool {
         .chars()
         .filter(|c| !matches!(c, '\t' | '\n' | '\r'))
         .collect();
-    percent_decode_lossy(&stripped).contains('\u{200C}')
+    percent_decode_lossy(&stripped).chars().any(|c| {
+        matches!(
+            c,
+            '\u{00AD}' // soft hyphen (UTS #46 ignored)
+                | '\u{200B}' // ZWSP (ignored)
+                | '\u{200C}' // ZWNJ (CheckJoiners / ContextJ)
+                | '\u{200D}' // ZWJ
+                | '\u{2060}' // word joiner (ignored)
+                | '\u{FEFF}' // BOM (ignored)
+                | '\u{180B}'..='\u{180D}' // Mongolian free variation selectors
+                | '\u{FE00}'..='\u{FE0F}' // variation selectors
+        )
+    })
 }
 
 /// Best-effort percent-decode for allowlist checks (invalid escapes kept literal).
@@ -635,7 +653,7 @@ fn input_suggests_idna(input: &str) -> bool {
         return true;
     }
     // Non-ASCII in the input is the common IDNA trigger (percent-encoded hosts
-    // are covered by the specific disallowed/bidi/zwnj allowlists).
+    // are covered by the specific disallowed/bidi/format-char allowlists).
     input.chars().any(|c| !c.is_ascii())
 }
 

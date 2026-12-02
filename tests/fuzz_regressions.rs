@@ -168,6 +168,17 @@ const CHECK_BIDI_CASES: &[NamedCase] = &[
         name: "check_joiners_zwnj_arabic",
         input: "http://\u{639}\u{631}\u{628}\u{64a}\u{200c}.com/",
     },
+    // ACE label littered with percent-encoded ZWSP (U+200B): Node/ada reject;
+    // rust-url strips and keeps the ACE (fuzz-long 2026-11-30).
+    NamedCase {
+        name: "ace_label_with_percent_zwsp",
+        input: "http://xn--aa%E2%80%8Bbb/",
+    },
+    // Tab between `x` and `n--` forms `xn--` then ZWSP inside ACE (crash seed).
+    NamedCase {
+        name: "tab_forms_ace_then_percent_zwsp",
+        input: "ws://x\tn--aa%E2%80%8Bbb/",
+    },
     // CheckBidi rejects RTL+LTR letter mix
     NamedCase {
         name: "check_bidi_rtl_ltr_mix_hebrew",
@@ -428,6 +439,9 @@ const CRASH_IDNA_OTHER: &[&str] = &[
     "ws:=\u{1bca0}",
     "ws:X\u{1bca2}",
     "ws:=\u{1bca2}",
+    // fuzz-long 2026-11-30: ACE + %E2%80%8B (ZWSP); rust-url accepts, Node rejects
+    "http://xn--jxblobtws0xE7qfyle%E2%80%8BdaaUt/",
+    "ws://x\tn--jxblobtws0xE7qfyle%E2%80%8BdaaUt/",
 ];
 
 /// Representative crash-corpus inputs (sticky drive / empty @ remnants).
@@ -538,6 +552,21 @@ fn regression_pinned_outcomes() {
     assert!(
         parse_no_panic("http://\u{639}\u{631}\u{628}\u{64a}\u{200c}.com/").is_err(),
         "ZWNJ CheckJoiners"
+    );
+    assert!(
+        parse_no_panic("http://xn--aa%E2%80%8Bbb/").is_err(),
+        "ACE + percent ZWSP"
+    );
+    assert!(
+        parse_no_panic("ws://x\tn--aa%E2%80%8Bbb/").is_err(),
+        "tab-formed ACE + percent ZWSP"
+    );
+    // Non-ACE ZWSP remains ignored (Node/ada/sorug agree).
+    assert_eq!(
+        parse_no_panic("http://goo%E2%80%8Bgoo.com/")
+            .unwrap()
+            .href(),
+        "http://googoo.com/"
     );
     assert!(
         parse_no_panic("http://\u{5e2}\u{5d1}\u{5e8}\u{5d9}\u{5ea}abc.com/").is_err(),

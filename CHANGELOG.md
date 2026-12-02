@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.7] - 2026-12-02
+
+### Fixed
+
+- Fuzz differential: generalize the rust-url IDNA allowlist from ZWNJ-only to
+  UTS #46 ignored / joiner format chars (`is_known_rust_url_format_char_idna`).
+  Covers ACE labels littered with percent-encoded ZWSP (`U+200B`) and related
+  ignored characters that Node/ada reject while rust-url accepts — triage for
+  fuzz-long `url_fuzz` crash `crash-b3a13a9340e3b27770561e5dea09a03f1a8d593f`
+  (2026-11-30). Regression locks in `tests/fuzz_regressions.rs`.
+
 ## [0.6.6] - 2026-10-27
 
 ### Fixed
@@ -211,7 +222,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In-crate Punycode / UTS #46; SWAR + `memchr` delimiter scans.
 - `forbid(unsafe_code)` on the main crate.
 
-[Unreleased]: https://github.com/hocestnonsatis/sorug/compare/v0.6.6...HEAD
+[Unreleased]: https://github.com/hocestnonsatis/sorug/compare/v0.6.7...HEAD
+[0.6.7]: https://github.com/hocestnonsatis/sorug/compare/v0.6.6...v0.6.7
 [0.6.6]: https://github.com/hocestnonsatis/sorug/compare/v0.6.5...v0.6.6
 [0.6.5]: https://github.com/hocestnonsatis/sorug/compare/v0.6.4...v0.6.5
 [0.6.4]: https://github.com/hocestnonsatis/sorug/compare/v0.6.3...v0.6.4

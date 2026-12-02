@@ -52,7 +52,7 @@ reference, category/owner. A second exception in the same class must
 | `is_known_rust_url_arabic_punct_idna` | Encodes U+061D/U+061E hosts | Node/ada reject (`domainToASCII` empty) |
 | `is_known_rust_url_disallowed_idna` | ACE-encodes some UCD `disallowed` cps | Node/ada / sorug reject |
 | `is_known_rust_url_bidi_idna` | Looser CheckBidi / Ext-B mixes | Node CheckBidi |
-| `is_known_rust_url_zwnj_idna` | Accepts some ZWNJ contexts | CheckJoiners / Node |
+| `is_known_rust_url_format_char_idna` | Accepts ZWNJ/ZWJ outside ContextJ; keeps ACE labels littered with ZWSP / soft hyphen / WJ / BOM / VS | CheckJoiners / Node `domainToASCII` empty for ignored chars inside `xn--` |
 
 Opposite direction (sorug ok / servo err) is also allowlisted when rust-url ICU
 rejects ACE that WHATWG `beStrict=false` keeps — see harness `is_idna_error` +
@@ -73,10 +73,11 @@ rejects ACE that WHATWG `beStrict=false` keeps — see harness `is_idna_error` +
 3. Weekly [`wpt-freshness.yml`](../.github/workflows/wpt-freshness.yml); open `wpt-freshness` issues stay empty.
 4. New stable diffs → minimize → regression test; update this table when adding harness allowlists.
 
-## Recent regression locks (2026-08-08)
+## Recent regression locks
 
 | Regression test | Source |
 | --- | --- |
+| `ace_label_with_percent_zwsp` / `tab_forms_ace_then_percent_zwsp` | fuzz-long 2026-11-30: ACE + `%E2%80%8B` (U+200B); rust-url accepts |
 | `long_ace_label_fuzz_smoke_2026_08_08` | smoke panic: ACE >128 octets stack cap |
 | `long_label_code_points_fuzz_2026_08_08` | smoke: label >256 code points |
 | `long_ace_percent_encoded_fuzz_smoke_2026_08_08` | smoke: long host + `%C3%A9` (ada/servo ok) |
