@@ -212,6 +212,18 @@ cargo bench                # Criterion vs ada-url and servo/url
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for policies, style, and review expectations.
 
+## Comparison
+
+Measured **2026-12-12** with rustc 1.100.1 against the in-tree WPT fixtures (`cargo run --example wpt_compare`). Full write-up, sources, and where `url` is the better choice: [docs/comparison.md](docs/comparison.md).
+
+urltestdata.json (976 cases): sorug 0.6.7 976/976, url 2.5.9 917/976, ada-url 4.0.0 976/976
+
+toascii.json parser (87 cases): sorug 0.6.7 87/87, url 2.5.9 80/87, ada-url 4.0.0 87/87
+
+toascii.json host setter (87 cases): sorug 0.6.7 87/87, url 2.5.9 80/87, ada-url 4.0.0 87/87
+
+toascii.json hostname setter (87 cases): sorug 0.6.7 87/87, url 2.5.9 80/87, ada-url 4.0.0 87/87
+
 ## Cookbook
 
 Integration snippets and rust-url migration: [docs/cookbook.md](docs/cookbook.md).

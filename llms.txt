@@ -1,0 +1,179 @@
+# sorug
+
+> Zero-copy WHATWG URL parser for Rust 2024. Library crate forbids unsafe, supports `no_std` + `alloc`, and vendors Unicode 17.0.0 for IDNA. MSRV 1.85. Current crate version 0.6.7. Pre-1.0: no new public API.
+
+Base URL: https://raw.githubusercontent.com/anilozdev/sorug/main/
+
+`Url::parse` and `Url::parse_with_base` / `Url::join` follow the WHATWG basic URL parser. Canonical ASCII inputs stay borrowed (`Url<'a>`); call `Url::into_owned` before storing the value past the input. `host()` / `host_str()` return the serialized host string. `host_parsed()` and `Host::parse` return `Host::Domain`, `Host::Ipv4`, or `Host::Ipv6`. `set_host` / `set_hostname` return `Result<(), ()>`. `ParseError` has two variants: `Failure` and `InputTooLong`.
+
+Measured 2026-12-12 with rustc 1.100.1 against the in-tree WPT fixtures. Details and ecosystem context: [comparison](docs/comparison.md).
+
+urltestdata.json (976 cases): sorug 0.6.7 976/976, url 2.5.9 917/976, ada-url 4.0.0 976/976
+
+toascii.json parser (87 cases): sorug 0.6.7 87/87, url 2.5.9 80/87, ada-url 4.0.0 87/87
+
+toascii.json host setter (87 cases): sorug 0.6.7 87/87, url 2.5.9 80/87, ada-url 4.0.0 87/87
+
+toascii.json hostname setter (87 cases): sorug 0.6.7 87/87, url 2.5.9 80/87, ada-url 4.0.0 87/87
+
+### Install
+
+```toml
+[dependencies]
+sorug = "0.6"
+```
+
+```bash
+cargo add sorug
+```
+
+`no_std` + `alloc` (file-path helpers and `socket_addrs` need `std`):
+
+```toml
+sorug = { version = "0.6", default-features = false }
+```
+
+```toml
+sorug = { version = "0.6", features = ["serde"] }
+```
+
+```toml
+sorug = { version = "0.6", features = ["http"] }
+```
+
+### Parse
+
+```rust
+use sorug::Url;
+
+let url = Url::parse("https://example.com/path?q=1#frag")?;
+assert_eq!(url.scheme(), "https");
+assert_eq!(url.host(), Some("example.com"));
+assert_eq!(url.as_str(), "https://example.com/path?q=1#frag");
+assert_eq!(url.origin().serialized(), "https://example.com");
+```
+
+### Base-relative
+
+```rust
+use sorug::Url;
+
+let base = Url::parse("https://example.com/dir/page")?;
+let joined = base.join("../other")?;
+assert_eq!(joined.as_str(), "https://example.com/other");
+
+let via_base = Url::parse_with_base("../other", Some(&base))?;
+assert_eq!(via_base.as_str(), joined.as_str());
+
+let target = Url::parse("https://example.com/dir/x")?;
+assert_eq!(base.make_relative(&target).as_deref(), Some("x"));
+```
+
+### Setters and query
+
+```rust
+use sorug::{SearchParams, Url};
+
+let mut url = Url::parse("https://example.com/old")?;
+url.set_pathname("/api/v1");
+url.set_search("?q=1");
+assert_eq!(url.href(), "https://example.com/api/v1?q=1");
+url.set_host("api.example.com").expect("host");
+assert_eq!(url.hostname(), "api.example.com");
+
+let mut params = SearchParams::parse("q=1");
+params.append("lang", "tr");
+url.set_search_params(&params);
+assert_eq!(url.search(), "?q=1&lang=tr");
+
+let with_params = Url::parse_with_params("https://example.com/search", &[("q", "rust")])?;
+assert_eq!(with_params.query(), Some("q=rust"));
+```
+
+### Host and IDNA
+
+```rust
+use sorug::{Host, Url};
+
+let url = Url::parse("https://türkçe.com/iletisim")?;
+assert_eq!(url.host(), Some("xn--trke-2oa7j.com"));
+assert!(matches!(url.host_parsed(), Some(Host::Domain(_))));
+
+let host = Host::parse("türkçe.com")?;
+assert_eq!(host.to_string(), "xn--trke-2oa7j.com");
+
+let v4 = Host::parse("127.0.0.1")?;
+assert!(matches!(v4, Host::Ipv4(_)));
+let v6 = Host::parse("[::1]")?;
+assert!(matches!(v6, Host::Ipv6(_)));
+```
+
+### Owned value
+
+`into_owned` detaches the URL from the input lifetime. The same call is what `no_std` code uses to store a URL; it does not need `std`.
+
+```rust
+use sorug::Url;
+
+fn parse_owned(input: &str) -> Result<Url<'static>, sorug::ParseError> {
+    Url::parse(input).map(Url::into_owned)
+}
+
+let url = parse_owned("https://example.com/a")?;
+assert_eq!(url.as_str(), "https://example.com/a");
+assert_eq!(url.backing().as_str(), "https://example.com/a");
+```
+
+### serde
+
+Requires `features = ["serde"]`. `Url` serializes as its href string.
+
+```rust
+use serde_json::json;
+use sorug::Url;
+
+let url = Url::parse("https://example.com/a")?.into_owned();
+let v = serde_json::to_value(&url)?;
+assert_eq!(v, json!("https://example.com/a"));
+let back: Url = serde_json::from_value(v)?;
+assert_eq!(back.as_str(), "https://example.com/a");
+```
+
+### http::Uri
+
+Requires `features = ["http"]` (implies `std`).
+
+```rust
+use http::Uri;
+use sorug::Url;
+
+let url = Url::parse("https://example.com/api")?;
+let uri: Uri = url.to_uri()?;
+let back = sorug::uri_to_url(&uri)?;
+assert_eq!(back.as_str(), "https://example.com/api");
+```
+
+## Docs
+
+- [README](README.md): install, features, status, and the 1.0 freeze checklist
+- [Comparison](docs/comparison.md): measured WPT scores versus `url` 2.5.9 and `ada-url` 4.0.0, plus MSRV, unsafe, no_std, IDNA, and FFI
+- [Cookbook](docs/cookbook.md): recipes and the rust-url migration table
+- [1.0 gate](docs/1.0-gate.md): reliability freeze; no new public API and no performance work before 1.0
+- [API audit](docs/api-audit.md): locked public surface
+- [Differential allowlist](docs/differential-allowlist.md): documented rust-url / Node / Ada divergences
+- [C FFI](ffi/README.md): `sorug-ffi` is not on crates.io; pin a GitHub Release tag
+- [Full agent guide](llms-full.txt): the notes above plus the comparison, in one file
+
+## Reference
+
+- [docs.rs](https://docs.rs/sorug): rendered API docs (all features)
+- [crates.io](https://crates.io/crates/sorug): package page
+- [Repository](https://github.com/anilozdev/sorug): source, issues, and releases
+- [WHATWG URL Standard](https://url.spec.whatwg.org/): the specification this crate implements
+
+## Optional
+
+- [Changelog](CHANGELOG.md): release notes
+- [Contributing](CONTRIBUTING.md): `forbid(unsafe_code)`, review expectations
+- [WPT urltestdata fixture](tests/urltestdata.json): in-tree parser cases
+- [WPT toascii fixture](tests/toascii.json): in-tree IDNA cases

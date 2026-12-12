@@ -3,14 +3,14 @@ name = "sorug"
 version = "0.6.7"
 edition = "2024"
 rust-version = "1.85"
-description = "Ultra-high-performance, zero-copy, WHATWG-compliant URL parser"
+description = "Zero-copy WHATWG URL parser for Rust (no_std + alloc, IDNA)"
 license = "MIT OR Apache-2.0"
 readme = "README.md"
 repository = "https://github.com/hocestnonsatis/sorug"
 documentation = "https://docs.rs/sorug"
 publish = true
-keywords = ["url", "parser", "whatwg", "simd", "swar"]
-categories = ["parser-implementations", "network-programming", "no-std"]
+keywords = ["url", "whatwg", "parser", "idna", "no-std"]
+categories = ["parser-implementations", "network-programming", "no-std", "web-programming"]
 exclude = [
     "memories.md",
     "target/",
@@ -20,6 +20,11 @@ exclude = [
     "fuzz/artifacts/",
     "fuzz/logs/",
     "fuzz/target/",
+    # Agent indexes and the dev-only WPT comparison example. They stay in git;
+    # they are not part of the published library.
+    "llms.txt",
+    "llms-full.txt",
+    "examples/wpt_compare.rs",
 ]
 
 [workspace]
