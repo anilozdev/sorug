@@ -77,6 +77,7 @@ rejects ACE that WHATWG `beStrict=false` keeps — see harness `is_idna_error` +
 
 | Regression test | Source |
 | --- | --- |
+| `kana_digraph_uts46_map_fuzz_smoke_2026_11_04` | smoke: U+309F / U+30FF were simple-identity (skipped UTS #46 map) |
 | `ace_label_with_percent_zwsp` / `tab_forms_ace_then_percent_zwsp` | fuzz-long 2026-11-30: ACE + `%E2%80%8B` (U+200B); rust-url accepts |
 | `long_ace_label_fuzz_smoke_2026_08_08` | smoke panic: ACE >128 octets stack cap |
 | `long_label_code_points_fuzz_2026_08_08` | smoke: label >256 code points |
