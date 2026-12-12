@@ -181,10 +181,15 @@ fn is_simple_identity_cp(c: char) -> bool {
     if (0x3400..=0x4DBF).contains(&u) || (0x4E00..=0x9FFF).contains(&u) {
         return true;
     }
-    // Hiragana / Katakana — exclude unassigned U+3040/U+3097/U+3098 and Mn U+3099/U+309A.
+    // Hiragana / Katakana letters. Excludes:
+    // - unassigned U+3040 / U+3097 / U+3098
+    // - combining marks U+3099 / U+309A (must run NFC)
+    // - UTS #46 *mapped* kana, which this fast path would Punycode unchanged:
+    //   U+309B / U+309C (voiced marks → space + combiner; host must fail),
+    //   U+309F (HIRAGANA DIGRAPH YORI → より), U+30FF (KATAKANA DIGRAPH KOTO → コト).
     if (0x3041..=0x3096).contains(&u)
-        || (0x309B..=0x309F).contains(&u)
-        || (0x30A0..=0x30FF).contains(&u)
+        || (0x309D..=0x309E).contains(&u)
+        || (0x30A0..=0x30FE).contains(&u)
     {
         return true;
     }

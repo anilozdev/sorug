@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- IDNA simple-identity fast path no longer skips UTS #46 mapping for kana
+  that the mapping table marks `mapped`. U+309F (hiragana yori) and U+30FF
+  (katakana koto) are mapped before Punycode; U+309B / U+309C (voiced sound
+  marks) are rejected. Regression: fuzz-smoke input `file://c%E3%82%9f1`
+  (2026-11-04), which previously serialized as `file://xn--c1-7f4a/` instead
+  of `file://xn--c1-8d4ai/`.
+
 ## [0.6.7] - 2026-12-02
 
 ### Fixed

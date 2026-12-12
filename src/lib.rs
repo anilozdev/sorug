@@ -1298,6 +1298,31 @@ mod tests {
         assert!(mail.set_ip_host("127.0.0.1".parse().unwrap()).is_err());
     }
 
+    #[cfg(feature = "std")]
+    #[test]
+    fn socket_addrs_ipv6_and_default_port_callback() {
+        use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr};
+
+        let mut url = Url::parse("http://example.com/").unwrap();
+        url.set_ip_host(Ipv6Addr::LOCALHOST.into()).unwrap();
+        assert_eq!(url.as_str(), "http://[::1]/");
+        assert_eq!(
+            url.socket_addrs(|| None).unwrap(),
+            vec![SocketAddr::from((Ipv6Addr::LOCALHOST, 80))]
+        );
+
+        let custom = Url::parse("foo://192.0.2.1/x").unwrap();
+        assert!(custom.port_or_known_default().is_none());
+        assert!(custom.socket_addrs(|| None).is_err());
+        assert_eq!(
+            custom.socket_addrs(|| Some(9)).unwrap(),
+            vec![SocketAddr::from((Ipv4Addr::new(192, 0, 2, 1), 9))]
+        );
+
+        let data = Url::parse("data:text/plain,hi").unwrap();
+        assert!(data.socket_addrs(|| Some(80)).is_err());
+    }
+
     #[test]
     fn blank_url_has_no_host_or_query() {
         let url = Url::blank();
