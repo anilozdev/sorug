@@ -7,7 +7,6 @@ description = "Ultra-high-performance, zero-copy, WHATWG-compliant URL parser"
 license = "MIT OR Apache-2.0"
 readme = "README.md"
 repository = "https://github.com/hocestnonsatis/sorug"
-homepage = "https://github.com/hocestnonsatis/sorug"
 documentation = "https://docs.rs/sorug"
 publish = true
 keywords = ["url", "parser", "whatwg", "simd", "swar"]

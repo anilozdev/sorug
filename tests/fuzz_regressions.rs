@@ -732,6 +732,38 @@ fn long_label_code_points_fuzz_2026_08_08() {
     assert_matches_ada(input);
 }
 
+/// Daily fuzz-smoke 2026-11-04: kana digraphs sat on the simple-identity fast
+/// path, so UTS #46 mapping was skipped.
+///
+/// `file://c%E3%82%9f1` is U+309F (HIRAGANA DIGRAPH YORI → より) and must
+/// serialize as `file://xn--c1-8d4ai/`. U+30FF (KATAKANA DIGRAPH KOTO → コト)
+/// is the same class. U+309B / U+309C map to a space and must be rejected.
+/// Neighbours U+309D and U+30A0 stay valid identity.
+#[test]
+fn kana_digraph_uts46_map_fuzz_smoke_2026_11_04() {
+    for input in [
+        "file://c%E3%82%9f1",
+        "file://c\u{309F}1",
+        "http://c\u{30FF}/",
+        "http://a\u{309D}b/",
+        "http://a\u{30A0}b/",
+    ] {
+        assert_matches_ada(input);
+    }
+    assert_eq!(
+        parse_no_panic("file://c%E3%82%9f1").expect("yori").href(),
+        "file://xn--c1-8d4ai/"
+    );
+    assert_eq!(
+        parse_no_panic("http://c\u{30FF}/").expect("koto").href(),
+        "http://xn--c-efuxc/"
+    );
+    assert_matches_ada("http://a\u{309B}b/");
+    assert!(parse_no_panic("http://a\u{309B}b/").is_err());
+    assert_matches_ada("http://a\u{309C}b/");
+    assert!(parse_no_panic("http://a\u{309C}b/").is_err());
+}
+
 /// Daily fuzz-smoke 2026-08-08 (post-ACE fix recheck): long host with percent-encoded
 /// non-ASCII (`%C3%A9`) must ACE-encode under `beStrict = false` (ada/servo agree).
 #[test]
