@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
   issues: write
+  # `workflow_dispatch` of CI after a fixture push. Token pushes do not emit
+  # `push`, so CI would otherwise skip the commit; dispatch is the exception
+  # that still starts a run. https://docs.github.com/en/actions/using-workflows/triggering-a-workflow#triggering-a-workflow-from-a-workflow
+  actions: write
 
 env:
   CARGO_TERM_COLOR: always
@@ -60,9 +64,11 @@ jobs:
               });
             }
       - name: Commit fixture updates when green
+        id: commit
         if: steps.wpt.outcome == 'success'
         run: |
           if git diff --quiet -- tests/urltestdata.json tests/setters_tests.json tests/toascii.json; then
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
             echo "No fixture changes."
             exit 0
           fi
@@ -71,3 +77,9 @@ jobs:
           git add tests/urltestdata.json tests/setters_tests.json tests/toascii.json
           git commit -m "chore: refresh WPT urltestdata, setters, and toascii fixtures"
           git push
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+      - name: Dispatch CI on the fixture commit
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref main
