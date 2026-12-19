@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fuzz lockfile: bump `url` 2.5.8 → 2.5.9 (RUSTSEC-2026-0592) and refresh
   yanked `serde` 1.0.229 packages used by the differential harness.
 - CI `cargo-deny` now also checks advisories on the separate `fuzz/` lockfile.
+- CI runs `cargo-semver-checks` on the published `sorug` crate (`all-features`)
+  against the latest crates.io release, matching the 1.0 API snapshot gate.
 
 ### Fixed
 

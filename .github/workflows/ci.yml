@@ -60,6 +60,18 @@ jobs:
       - name: Check MSRV no_std
         run: cargo check --no-default-features
 
+  semver:
+    name: semver-checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Compare the published `sorug` crate against crates.io. `sorug-ffi` stays
+      # unpublished (`publish = false`) and is excluded from this gate.
+      - uses: obi1kenobi/cargo-semver-checks-action@v2
+        with:
+          package: sorug
+          feature-group: all-features
+
   wasm:
     name: wasm no_std
     runs-on: ubuntu-latest
