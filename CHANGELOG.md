@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- WPT parser fixture count is 987/987 after the 2026-12-15 `urltestdata.json`
+  refresh. README badges, `docs/1.0-gate.md`, and the measured comparison now
+  match the in-tree fixtures (`url` 2.5.9 scores 928/987 on the same set).
+- Fuzz lockfile: bump `url` 2.5.8 → 2.5.9 (RUSTSEC-2026-0592) and refresh
+  yanked `serde` 1.0.229 packages used by the differential harness.
+- CI `cargo-deny` now also checks advisories on the separate `fuzz/` lockfile.
+
 ### Fixed
 
 - IDNA simple-identity fast path no longer skips UTS #46 mapping for kana

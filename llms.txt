@@ -6,9 +6,9 @@ Base URL: https://raw.githubusercontent.com/anilozdev/sorug/main/
 
 `Url::parse` and `Url::parse_with_base` / `Url::join` follow the WHATWG basic URL parser. Canonical ASCII inputs stay borrowed (`Url<'a>`); call `Url::into_owned` before storing the value past the input. `host()` / `host_str()` return the serialized host string. `host_parsed()` and `Host::parse` return `Host::Domain`, `Host::Ipv4`, or `Host::Ipv6`. `set_host` / `set_hostname` return `Result<(), ()>`. `ParseError` has two variants: `Failure` and `InputTooLong`.
 
-Measured 2026-12-12 with rustc 1.100.1 against the in-tree WPT fixtures. Details and ecosystem context: [comparison](docs/comparison.md).
+Measured 2026-12-19 with rustc 1.100.1 against the in-tree WPT fixtures. Details and ecosystem context: [comparison](docs/comparison.md).
 
-urltestdata.json (976 cases): sorug 0.6.7 976/976, url 2.5.9 917/976, ada-url 4.0.0 976/976
+urltestdata.json (987 cases): sorug 0.6.7 987/987, url 2.5.9 928/987, ada-url 4.0.0 987/987
 
 toascii.json parser (87 cases): sorug 0.6.7 87/87, url 2.5.9 80/87, ada-url 4.0.0 87/87
 

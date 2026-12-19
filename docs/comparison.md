@@ -1,8 +1,8 @@
 # Comparing sorug with other Rust WHATWG URL crates
 
-Measured **2026-12-12** with `rustc 1.100.1 (20ddd0171 2026-11-25)` on the fixtures in this repository. Versions are the ones in `Cargo.lock` for that run.
+Measured **2026-12-19** with `rustc 1.100.1 (20ddd0171 2026-11-25)` on the fixtures in this repository. Versions are the ones in `Cargo.lock` for that run.
 
-urltestdata.json (976 cases): sorug 0.6.7 976/976, url 2.5.9 917/976, ada-url 4.0.0 976/976
+urltestdata.json (987 cases): sorug 0.6.7 987/987, url 2.5.9 928/987, ada-url 4.0.0 987/987
 
 toascii.json parser (87 cases): sorug 0.6.7 87/87, url 2.5.9 80/87, ada-url 4.0.0 87/87
 
@@ -16,11 +16,11 @@ toascii.json hostname setter (87 cases): sorug 0.6.7 87/87, url 2.5.9 80/87, ada
 
 `cargo run --example wpt_compare` reads `tests/urltestdata.json` and `tests/toascii.json` and scores three parsers. The example is dev-only: `url` and `ada-url` are dev-dependencies, and `examples/wpt_compare.rs` is in the package `exclude` list, so it does not ship in the published crate.
 
-`urltestdata.json` was last changed in commit `afdd900` (2026-12-07). `toascii.json` was last changed in commit `58d0c8e` (2026-10-04). The file has 976 case objects and 143 comment strings; the 87 toascii cases are the non-comment entries. Those denominators are the same ones the in-tree harnesses count (`tests/wpt.rs`, `tests/wpt_toascii.rs`).
+`urltestdata.json` was last changed in commit `7539773` (2026-12-15). `toascii.json` was last changed in commit `58d0c8e` (2026-10-04). The file has 987 case objects and 146 comment strings; the 87 toascii cases are the non-comment entries. Those denominators are the same ones the in-tree harnesses count (`tests/wpt.rs`, `tests/wpt_toascii.rs`).
 
 For each `urltestdata` success case the example compares `href`, `protocol`, `username`, `password`, `host`, `hostname`, `port`, `pathname`, `search`, `hash`, `origin` when present, and `searchParams` when the fixture has a string. `searchParams` is produced by parsing the candidate's `search` (without a leading `?`) with `sorug::SearchParams`, which is the serializer the in-tree harness uses. Failure cases must fail, including the `relativeTo` and absolute-failure checks from `tests/wpt.rs`.
 
-Component strings for `url` 2.5.9 come from `url::quirks`. That module's `search` and `hash` helpers report a lone `?` or `#` as `""`, which is what these fixtures expect. `ada-url` 4.0.0 already exposes WHATWG-shaped getters (`href`, `protocol`, `host`, `hostname`, and the rest). sorug on this run scored 976/976 and 87/87, matching the in-tree tests, which is the check that the harness is aligned with them.
+Component strings for `url` 2.5.9 come from `url::quirks`. That module's `search` and `hash` helpers report a lone `?` or `#` as `""`, which is what these fixtures expect. `ada-url` 4.0.0 already exposes WHATWG-shaped getters (`href`, `protocol`, `host`, `hostname`, and the rest). sorug on this run scored 987/987 and 87/87, matching the in-tree tests, which is the check that the harness is aligned with them.
 
 `toascii.json` follows `tests/wpt_toascii.rs`: parse `https://{input}/x` and compare `hostname` to `output` (`null` means the URL must fail). The same input is applied with the host setter and the hostname setter; on failure the hostname must stay `x`.
 
@@ -55,7 +55,7 @@ Sources are the published crate files named in the table, plus crates.io API res
 
 | | sorug 0.6.7 | `url` 2.5.9 | `ada-url` 4.0.0 |
 | --- | --- | --- | --- |
-| WHATWG `urltestdata` on these fixtures | 976/976 | 917/976 | 976/976 |
+| WHATWG `urltestdata` on these fixtures | 987/987 | 928/987 | 987/987 |
 | WHATWG `toascii` parser / host / hostname | 87/87, 87/87, 87/87 | 80/87, 80/87, 80/87 | 87/87, 87/87, 87/87 |
 | `unsafe` in published `src/` | 0 lines; `unsafe_code = "forbid"` | 1 line (`from_utf8_unchecked` on ASCII digits in `parser.rs`) | 81 lines, FFI into C++ |
 | `no_std` | `default-features = false` (`alloc`). No C toolchain | Crate is `#![no_std]`; `default = ["std"]`. Dependencies request `alloc`. No separate `alloc` feature on `url` itself | `no-default-features` selects `no_std`. Default `bundled` still compiles C++ with the `cc` crate |
@@ -77,11 +77,11 @@ Sources are the published crate files named in the table, plus crates.io API res
 - Richer `ParseError`. Callers can match `InvalidIpv4Address` or `RelativeUrlWithoutBase` instead of a single `Failure`.
 - `no_std` + `alloc` is already there, without a C++ build step.
 
-The 59 `urltestdata` gaps and 7 `toascii` gaps above are real on these fixtures. They are also a minority of the suite (917/976 and 80/87). Several are long-standing `file:` and IDNA differences; this repo tracks related rust-url differentials in [differential-allowlist.md](differential-allowlist.md).
+The 59 `urltestdata` gaps and 7 `toascii` gaps above are real on these fixtures. They are also a minority of the suite (928/987 and 80/87). Several are long-standing `file:` and IDNA differences; this repo tracks related rust-url differentials in [differential-allowlist.md](differential-allowlist.md).
 
 ## Where `ada-url` matches, and what it costs
 
-On this fixture set `ada-url` 4.0.0 scored the same as sorug: 976/976 and 87/87. The crate's own docs say Ada is the default URL parser of Node.js since Node 18.16.0 and that it supports UTS #46. Those sentences are the project's claim; the pass counts above are the measurement.
+On this fixture set `ada-url` 4.0.0 scored the same as sorug: 987/987 and 87/87. The crate's own docs say Ada is the default URL parser of Node.js since Node 18.16.0 and that it supports UTS #46. Those sentences are the project's claim; the pass counts above are the measurement.
 
 The Rust crate compiles and links C++ (`cc` build-dependency, `links = "ada-url"`). Its `src/` contains 81 `unsafe` lines. `no_std` does not remove that native library. There is no `rust-version` field; edition 2024 means Rust 1.85 or newer to compile it.
 
