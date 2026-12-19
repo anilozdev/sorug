@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Non-special URL port state now rejects `\` instead of treating it as a path
+  delimiter. WHATWG ends a port on `\` only for special schemes. Crash input
+  `w://&Xs:\\:3` (fuzz-smoke after the rust-url 2.5.9 oracle bump) previously
+  serialized as `w://&Xs/\:3`; Node, ada, and rust-url 2.5.9 reject it.
+  Regression: `tests/fuzz_regressions.rs`.
 - IDNA simple-identity fast path no longer skips UTS #46 mapping for kana
   that the mapping table marks `mapped`. U+309F (hiragana yori) and U+30FF
   (katakana koto) are mapped before Punycode; U+309B / U+309C (voiced sound

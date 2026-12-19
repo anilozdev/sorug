@@ -1058,7 +1058,7 @@ impl<'b, 'i> Parser<'b, 'i> {
         let (port, remaining) = if let Some(remaining) = remaining.split_prefix_char(':') {
             let scheme = &self.serialization.as_str()[..scheme_end as usize];
             let default = default_port_for_scheme(scheme);
-            let (port, remaining) = Self::parse_port(remaining, default)?;
+            let (port, remaining) = Self::parse_port(remaining, default, scheme_type.is_special())?;
             if let Some(port) = port {
                 self.serialization.push(':');
                 let buf = itoa_buf(port);
@@ -1191,6 +1191,7 @@ impl<'b, 'i> Parser<'b, 'i> {
     fn parse_port(
         mut input: Input<'_>,
         default: Option<u16>,
+        special: bool,
     ) -> Result<(Option<u16>, Input<'_>), ParseError> {
         let mut port: u32 = 0;
         let mut has_any_digit = false;
@@ -1202,10 +1203,11 @@ impl<'b, 'i> Parser<'b, 'i> {
                 }
                 has_any_digit = true;
                 input = remaining;
-            } else if !matches!(c, '/' | '\\' | '?' | '#') {
-                return Err(ParseError::Failure);
-            } else {
+            } else if matches!(c, '/' | '?' | '#') || (special && c == '\\') {
+                // WHATWG port state: `\` ends the port only for special URLs.
                 break;
+            } else {
+                return Err(ParseError::Failure);
             }
         }
         let mut opt_port = Some(port as u16);
@@ -1976,6 +1978,14 @@ mod tests {
         assert_eq!(url.port, Some(99));
         assert_eq!(url.flags & FLAG_SPECIAL, 0);
         assert_eq!(url.flags & FLAG_OPAQUE_PATH, 0);
+    }
+
+    #[test]
+    fn parse_non_special_port_rejects_backslash() {
+        assert!(parse(r"w://host:\:3", None).is_err());
+        assert!(parse(r"foo://bar:\", None).is_err());
+        let special = parse(r"http://example.com:\:3", None).unwrap();
+        assert_eq!(special.serialization.as_str(), "http://example.com/:3");
     }
 
     #[test]

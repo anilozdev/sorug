@@ -764,6 +764,43 @@ fn kana_digraph_uts46_map_fuzz_smoke_2026_11_04() {
     assert!(parse_no_panic("http://a\u{309C}b/").is_err());
 }
 
+/// PR fuzz-smoke 2026-12-19: WHATWG port state treats `\` as a terminator only
+/// when the URL is special. Non-special `host:\…` is an invalid port.
+///
+/// Crash input `w://&Xs:\\:3` was accepted as `w://&Xs/\:3`; Node, ada, and
+/// rust-url reject it. Special URLs still map `\` to `/` after the port.
+#[test]
+fn non_special_port_backslash_rejected_fuzz_smoke_2026_12_19() {
+    for input in [
+        r"w://&Xs:\:3",
+        r"w://&Xs:\",
+        r"w://host:\:3",
+        r"foo://bar:\:80",
+        r"w://&Xs:\:3/path",
+    ] {
+        assert_matches_ada(input);
+        assert!(
+            parse_no_panic(input).is_err(),
+            "non-special port must reject backslash: {}",
+            input.escape_default()
+        );
+    }
+
+    assert_matches_ada(r"http://example.com:\:3");
+    assert_eq!(
+        parse_no_panic(r"http://example.com:\:3")
+            .expect("special URL treats backslash as slash")
+            .href(),
+        "http://example.com/:3"
+    );
+    assert_eq!(
+        parse_no_panic("w://&Xs:3")
+            .expect("valid non-special port")
+            .href(),
+        "w://&Xs:3"
+    );
+}
+
 /// Daily fuzz-smoke 2026-08-08 (post-ACE fix recheck): long host with percent-encoded
 /// non-ASCII (`%C3%A9`) must ACE-encode under `beStrict = false` (ada/servo agree).
 #[test]
