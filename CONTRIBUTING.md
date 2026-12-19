@@ -50,6 +50,12 @@ cargo test --test comprehensive_validation
 
 All of the above must pass before a PR is mergeable. If you intentionally diverge from rust-url on a WPT-correct edge case, document it in the differential allowlist (see `tests/comprehensive_validation.rs`) and explain why in the PR.
 
+CI also runs [`cargo-semver-checks`](https://github.com/obi1kenobi/cargo-semver-checks) against the latest crates.io release of `sorug`. Pre-1.0, do not add public API; accidental breaking changes must be called out in the changelog.
+
+```bash
+cargo semver-checks --package sorug --all-features
+```
+
 ### IDNA tables / Unicode refresh
 
 Membership classifiers (`disallowed`, CheckBidi helpers, UTS #46 ignored/needs-map, …) are **not** hand-edited range lists. `build.rs` derives them from pinned files in `data/ucd/` and merges Node/WPT deltas from `data/idna_overlay.txt`.
