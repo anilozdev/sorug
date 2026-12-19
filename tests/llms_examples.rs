@@ -60,11 +60,28 @@ fn llms_rust_fences_are_compiled_here() {
 }
 
 const MEASURED: &[&str] = &[
-    "urltestdata.json (976 cases): sorug 0.6.7 976/976, url 2.5.9 917/976, ada-url 4.0.0 976/976",
+    "urltestdata.json (987 cases): sorug 0.6.7 987/987, url 2.5.9 928/987, ada-url 4.0.0 987/987",
     "toascii.json parser (87 cases): sorug 0.6.7 87/87, url 2.5.9 80/87, ada-url 4.0.0 87/87",
     "toascii.json host setter (87 cases): sorug 0.6.7 87/87, url 2.5.9 80/87, ada-url 4.0.0 87/87",
     "toascii.json hostname setter (87 cases): sorug 0.6.7 87/87, url 2.5.9 80/87, ada-url 4.0.0 87/87",
 ];
+
+fn wpt_case_count(path: &str) -> usize {
+    let text = repo_file(path).unwrap_or_else(|| panic!("{path}"));
+    let entries: Vec<serde_json::Value> =
+        serde_json::from_str(&text).unwrap_or_else(|e| panic!("{path} must be valid JSON: {e}"));
+    entries.iter().filter(|entry| entry.is_object()).count()
+}
+
+fn setter_case_count() -> usize {
+    let text = repo_file("tests/setters_tests.json").expect("tests/setters_tests.json");
+    let root: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_str(&text).expect("setters_tests.json must be valid JSON");
+    root.iter()
+        .filter(|(attr, _)| attr.as_str() != "comment")
+        .map(|(_, cases)| cases.as_array().map_or(0, Vec::len))
+        .sum()
+}
 
 #[test]
 fn measured_wpt_lines_match_across_docs() {
@@ -78,6 +95,38 @@ fn measured_wpt_lines_match_across_docs() {
             assert!(text.contains(line), "{name} missing {line}");
         }
     }
+}
+
+#[test]
+fn documented_wpt_counts_match_in_tree_fixtures() {
+    let parser = wpt_case_count("tests/urltestdata.json");
+    let setters = setter_case_count();
+    let toascii = wpt_case_count("tests/toascii.json");
+    let readme = repo_file("README.md").expect("README.md");
+    let gate = repo_file("docs/1.0-gate.md").expect("docs/1.0-gate.md");
+
+    assert!(parser > 0 && setters > 0 && toascii > 0);
+
+    assert!(
+        readme.contains(&format!("WPT-{parser}%2F{parser}")),
+        "README WPT badge must match {parser}/{parser}"
+    );
+    assert!(
+        readme.contains(&format!("WPT%20setters-{setters}%2F{setters}")),
+        "README setters badge must match {setters}/{setters}"
+    );
+    assert!(
+        readme.contains(&format!("WPT%20toascii-{toascii}%2F{toascii}")),
+        "README toascii badge must match {toascii}/{toascii}"
+    );
+    assert!(
+        gate.contains(&format!("**{parser}/{parser}**")),
+        "docs/1.0-gate.md parser count must match {parser}/{parser}"
+    );
+    assert!(
+        gate.contains(&format!("**{setters}/{setters}**")),
+        "docs/1.0-gate.md setters count must match {setters}/{setters}"
+    );
 }
 
 #[test]

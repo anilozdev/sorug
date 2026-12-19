@@ -90,3 +90,10 @@ jobs:
         with:
           command: check
           arguments: --all-features
+      # fuzz/ is a separate workspace and is excluded from the library deny graph.
+      # Advisory-only: libfuzzer-sys is NCSA and sorug-fuzz is unpublished.
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: fuzz/Cargo.toml
+          command: check
+          command-arguments: advisories

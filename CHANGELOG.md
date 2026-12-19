@@ -7,8 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- WPT parser fixture count is 987/987 after the 2026-12-15 `urltestdata.json`
+  refresh. README badges, `docs/1.0-gate.md`, and the measured comparison now
+  match the in-tree fixtures (`url` 2.5.9 scores 928/987 on the same set).
+- Fuzz lockfile: bump `url` 2.5.8 → 2.5.9 (RUSTSEC-2026-0592) and refresh
+  yanked `serde` 1.0.229 packages used by the differential harness.
+- CI `cargo-deny` now also checks advisories on the separate `fuzz/` lockfile.
+
 ### Fixed
 
+- Non-special URL port state now rejects `\` instead of treating it as a path
+  delimiter. WHATWG ends a port on `\` only for special schemes. Crash input
+  `w://&Xs:\\:3` (fuzz-smoke after the rust-url 2.5.9 oracle bump) previously
+  serialized as `w://&Xs/\:3`; Node, ada, and rust-url 2.5.9 reject it.
+  Regression: `tests/fuzz_regressions.rs`.
 - IDNA simple-identity fast path no longer skips UTS #46 mapping for kana
   that the mapping table marks `mapped`. U+309F (hiragana yori) and U+30FF
   (katakana koto) are mapped before Punycode; U+309B / U+309C (voiced sound

@@ -3,7 +3,7 @@
 [![CI](https://github.com/hocestnonsatis/sorug/actions/workflows/ci.yml/badge.svg)](https://github.com/hocestnonsatis/sorug/actions/workflows/ci.yml)
 [![crates.io](https://img.shields.io/crates/v/sorug.svg)](https://crates.io/crates/sorug)
 [![docs.rs](https://docs.rs/sorug/badge.svg)](https://docs.rs/sorug)
-[![WPT](https://img.shields.io/badge/WPT-976%2F976-brightgreen)](https://github.com/hocestnonsatis/sorug)
+[![WPT](https://img.shields.io/badge/WPT-987%2F987-brightgreen)](https://github.com/hocestnonsatis/sorug)
 [![WPT setters](https://img.shields.io/badge/WPT%20setters-284%2F284-brightgreen)](https://github.com/hocestnonsatis/sorug)
 [![WPT toascii](https://img.shields.io/badge/WPT%20toascii-87%2F87-brightgreen)](https://github.com/hocestnonsatis/sorug)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](LICENSE-MIT)
@@ -18,7 +18,7 @@
 | **Zero-Copy** | Canonical ASCII inputs stay borrowed (`Backing::Borrowed`); heap allocation only on first required mutation (CoW). |
 | **SIMD / SWAR** | 64-bit scheme-prefix jumps + SWAR delimiter scans for short inputs; [`memchr`](https://crates.io/crates/memchr) for longer buffers. |
 | **Custom Punycode** | In-crate Punycode + UTS #46 mapping; membership tables from vendored Unicode UCD (`data/ucd/`) + `idna_overlay.txt` — no ICU/`idna` runtime dep. |
-| **976 / 976 WPT** | Full pass of the Web Platform Tests `urltestdata` suite shipped in-tree. |
+| **987 / 987 WPT** | Full pass of the Web Platform Tests `urltestdata` suite shipped in-tree. |
 | **284 / 284 setters** | Full pass of WPT `setters_tests.json` (component mutators). |
 | **87 / 87 toascii** | Full pass of WPT `toascii.json` (IDNA domain to ASCII). |
 | **`forbid(unsafe_code)`** | Zero `unsafe` in library code. Correctness first; speed without memory-safety shortcuts. |
@@ -142,7 +142,7 @@ sorug = { git = "https://github.com/hocestnonsatis/sorug" }
 - Typed `Host` (+ `Host::parse`), rust-url-shaped getters, `Hash` / `Ord`, optional `serde` / `http`, `no_std` + `alloc`.
 - File paths, unique opaque origins, `set_ip_host` / `socket_addrs`, `SearchParams` (incl. value-aware `has`/`delete`/`size`), `parse_with_params`.
 - IDNA: in-tree Punycode + UTS #46; membership tables from vendored Unicode UCD **17.0.0** + `data/idna_overlay.txt` (Node/WPT).
-- WPT parser: **976 / 976**; WPT setters: **284 / 284** (harness covers `relativeTo`); WPT toascii: **87 / 87**. Counts match the in-tree fixtures refreshed 2026-12-07.
+- WPT parser: **987 / 987**; WPT setters: **284 / 284** (harness covers `relativeTo`); WPT toascii: **87 / 87**. Counts match the in-tree fixtures refreshed 2026-12-15.
 - Docs: [docs.rs/sorug](https://docs.rs/sorug); recipes in [docs/cookbook.md](docs/cookbook.md).
 - 0.6.7: Fuzz allowlist covers ACE labels with ZWSP / ignored format chars that rust-url accepts and Node/ada reject (fuzz-long triage).
 - 0.6.6: IDNA ACE validation no longer rejects valid Cherokee capital labels (fixes a fuzz-found differential panic); CI format check clean.
@@ -214,9 +214,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for policies, style, and review expectati
 
 ## Comparison
 
-Measured **2026-12-12** with rustc 1.100.1 against the in-tree WPT fixtures (`cargo run --example wpt_compare`). Full write-up, sources, and where `url` is the better choice: [docs/comparison.md](docs/comparison.md).
+Measured **2026-12-19** with rustc 1.100.1 against the in-tree WPT fixtures (`cargo run --example wpt_compare`). Full write-up, sources, and where `url` is the better choice: [docs/comparison.md](docs/comparison.md).
 
-urltestdata.json (976 cases): sorug 0.6.7 976/976, url 2.5.9 917/976, ada-url 4.0.0 976/976
+urltestdata.json (987 cases): sorug 0.6.7 987/987, url 2.5.9 928/987, ada-url 4.0.0 987/987
 
 toascii.json parser (87 cases): sorug 0.6.7 87/87, url 2.5.9 80/87, ada-url 4.0.0 87/87
 
