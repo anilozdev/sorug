@@ -11,6 +11,15 @@
 
 **sorug** is an ultra-high-performance, zero-copy, [WHATWG URL Living Standard](https://url.spec.whatwg.org/)-compliant URL parser written in Rust. It targets production parsers that need correctness *and* nanosecond-scale throughput — and currently outperforms both [servo/rust-url](https://github.com/servo/rust-url) and [ada-url](https://github.com/ada-url/ada) on the hot paths that matter.
 
+## What sorug is NOT
+
+- **Not 1.0.** The crate is `0.6.7`. The freeze waits on the reliability clocks in [docs/1.0-gate.md](docs/1.0-gate.md).
+- **Not a rust-url drop-in for existing HTTP stacks.** `url` remains the compatible default; see [docs/comparison.md](docs/comparison.md). Host getters keep sorug’s current names (`host()` is the serialized string; `host_parsed()` is typed).
+- **Not URLPattern, RFC 3986, or a “strict / loose” mode switch.** Parsing follows the WHATWG basic URL parser.
+- **Not ICU / the `idna` crate.** IDNA is in-tree Punycode + UTS #46 over vendored Unicode **17.0.0**.
+- **Not a rich diagnostic API.** `ParseError` is `Failure` or `InputTooLong`.
+- **Not crates.io FFI.** `sorug-ffi` stays `publish = false`; C consumers pin GitHub Release tags.
+
 ## Why sorug?
 
 | Pillar | What it means |
@@ -42,6 +51,28 @@ cargo bench --bench url_benchmark
 ```
 
 > Numbers are indicative. Absolute values vary by CPU; relative ordering is what we track. IDNA uses an in-tree UTS #46 path with a Latin-1/CJK/kana/Hangul identity fast path; membership tables are built from vendored Unicode UCD (no ICU/`idna` crate).
+
+## Honest Limits
+
+Figures below are the ones already recorded in this repo. No new timings were taken for this section.
+
+**Where sorug is strong (measured):**
+
+- In-tree WPT fixtures: parser **987/987**, setters **284/284**, toascii **87/87** (fixtures last refreshed 2026-12-15).
+- Same 2026-12-19 `wpt_compare` run: `url` 2.5.9 scored **928/987** and **80/87**; `ada-url` 4.0.0 matched sorug at **987/987** and **87/87**. Full table: [docs/comparison.md](docs/comparison.md).
+- Library code is `forbid(unsafe_code)`. `default-features = false` builds `no_std` + `alloc` with no C toolchain.
+- Canonical ASCII inputs stay borrowed until the first mutation that must rewrite the serialization.
+
+**Where sorug hits limits or tradeoffs:**
+
+- **Release status.** 1.0 is a reliability proof (WPT + consecutive fuzz greens), not a feature or speed cut. Until that gate closes, the crate stays on `0.x` semver.
+- **Ecosystem fit.** crates.io snapshot **2026-12-12** in [docs/comparison.md](docs/comparison.md): sorug **3,088** total downloads and **0** reverse dependencies; `url` 2.5.9 **1,197,917,693** downloads and **19,612** reverse dependencies. reqwest 0.13.5 depends on `url`.
+- **MSRV.** sorug declares **1.85**. `url` 2.5.9 declares **1.63**.
+- **Errors.** Callers that match `InvalidIpv4Address` or `RelativeUrlWithoutBase` need `url`’s richer `ParseError`. sorug reports `Failure` or `InputTooLong` (`u32` index limit).
+- **Speed claims.** The Criterion table above is from **2026-08-07**, labeled machine-specific. The 1.0 gate freezes new performance work; this README does not re-time parsers.
+- **`std`-only helpers.** `from_file_path` / `to_file_path` / `socket_addrs` need `std`. The `http` feature implies `std`.
+- **IDNA / Unicode.** Membership tables are Unicode 17.0.0. Unicode 18 is not vendored ([data/ucd/README.md](data/ucd/README.md)). Documented rust-url divergences live in [docs/differential-allowlist.md](docs/differential-allowlist.md).
+- **C ABI.** Optional `sorug-ffi` allows `unsafe` in that separate crate and is not published to crates.io.
 
 ## Quick start
 
