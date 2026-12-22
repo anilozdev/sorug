@@ -131,6 +131,8 @@ mod tests {
         assert!(is_rtl_non_letter('\u{0888}'));
         assert!(is_rtl_alphabetic_block('\u{05D0}'));
         assert!(is_rtl_alphabetic_block('\u{1E900}'));
+        // U+0640 TATWEEL is Script=Common but Bidi_Class=AL (overlay).
+        assert!(is_rtl_alphabetic_block('\u{0640}'));
         assert!(is_joining_letter_cp('\u{0627}'));
         assert!(is_joining_letter_cp('\u{0710}'));
         assert!(is_bidi_number_cp('\u{0660}'));

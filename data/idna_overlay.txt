@@ -428,4 +428,8 @@ FBB2..=FBC2
 # --- Reserved Ext-B letter still treated as RTL alphabetic by Node ---
 [rtl_alphabetic]
 088F
+# ARABIC TATWEEL: Script=Common, Bidi_Class=AL, UTS #46 valid. CheckBidi
+# (RFC 5893) treats AL as strong RTL; Node/ada accept labels that start or
+# end with U+0640. Script-derived RTL_ALPHABETIC otherwise misses it.
+0640
 

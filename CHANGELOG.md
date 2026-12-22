@@ -20,6 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- IDNA CheckBidi now treats U+0640 ARABIC TATWEEL as strong RTL. Its Unicode
+  script is Common, but Bidi_Class is AL, so RFC 5893 / Node / ada accept
+  labels that start or end with tatweel. Weekly fuzz-long 2026-12-21 crashed
+  on `ws:///x\t n--…%E1%80%8B…` because ACE validation decoded a tatweel-led
+  Arabic label and sorug rejected the host. Regression:
+  `tests/fuzz_regressions.rs`.
 - Non-special URL port state now rejects `\` instead of treating it as a path
   delimiter. WHATWG ends a port on `\` only for special schemes. Crash input
   `w://&Xs:\\:3` (fuzz-smoke after the rust-url 2.5.9 oracle bump) previously
