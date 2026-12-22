@@ -801,6 +801,36 @@ fn non_special_port_backslash_rejected_fuzz_smoke_2026_12_19() {
     );
 }
 
+/// Weekly fuzz-long 2026-12-21: ACE label decoding to Arabic that starts or ends
+/// with U+0640 TATWEEL. Script=Common, Bidi_Class=AL — RFC 5893 / Node / ada
+/// treat it as strong RTL. sorug's script-based CheckBidi rejected the host.
+///
+/// Crash input starts `ws:///x\t n--…%E1%80%8B…`; minimized hosts below keep the
+/// same ACE label plus a non-ASCII trigger so the `xn--` validator runs.
+#[test]
+fn arabic_tatweel_check_bidi_fuzz_long_2026_12_21() {
+    let crash = "ws:///x\tn--4fbtokntvrtrOOOODDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDOOOOOXOexample.comOEOOOOOOOOOOOOOOOOOOOOO%E1%80%8BDFDDDDDDDDDDDhttws://z//s:/z\u{f}/ps://DDDDLDDDokntvrtrOOOO%DDDDDDDD\u{0}\u{0}\u{0}DDDDDDs:-/f/\u{1}fxB\\\\\\\\\\\\\\\\\\\\BB\nuserBBRBBBx?xxxxxB[BBBBBBBb";
+    assert_matches_ada(crash);
+    assert_eq!(
+        parse_no_panic(crash).expect("tatweel ACE host").href(),
+        "ws://xn--4fbtokntvrtrooooddddddddddddddddddddddddddddddddddoooooxoexample.xn--comoeooooooooooooooooooooodfdddddddddddhttws-vg0m//z//s:/z%0F/ps://DDDDLDDDokntvrtrOOOO%DDDDDDDD%00%00%00DDDDDDs:-/f/%01fxB//////////BBuserBBRBBBx?xxxxxB[BBBBBBBb"
+    );
+
+    for input in [
+        "http://xn--4fbtokntvrtrOOOODDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDOOOOOXOexample.com\u{100B}/",
+        "http://\u{0640}\u{0639}.example/",
+        "http://\u{0639}\u{0640}.example/",
+        "http://\u{0640}.example/",
+    ] {
+        assert_matches_ada(input);
+        assert!(
+            parse_no_panic(input).is_ok(),
+            "U+0640 tatweel must be accepted as strong RTL: {}",
+            input.escape_default()
+        );
+    }
+}
+
 /// Daily fuzz-smoke 2026-08-08 (post-ACE fix recheck): long host with percent-encoded
 /// non-ASCII (`%C3%A9`) must ACE-encode under `beStrict = false` (ada/servo agree).
 #[test]

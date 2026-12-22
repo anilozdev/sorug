@@ -363,6 +363,8 @@ fn is_rtl_script(c: char) -> bool {
     // Strong RTL letters. Arabic/Hebrew *marks* (Mn), e.g. U+0613, must not
     // trip CheckBidi mixing even though Rust's `is_alphabetic()` is true for some.
     // Neutrals like U+06DE stay out so `\u{6de}e` still encodes.
+    // Overlay `[rtl_alphabetic]` adds Bidi_Class=AL letters whose Script is
+    // Common (U+0640 TATWEEL); Script-derived tables otherwise miss them.
     if is_bidi_ignored_mark(c) {
         return false;
     }
@@ -1258,6 +1260,11 @@ mod tests {
         assert!(to_ascii("ےў").is_err());
         // CheckBidi: RTL label must not start with hyphen
         assert!(to_ascii("-\u{068B}").is_err());
+        // U+0640 TATWEEL is Bidi_Class=AL (Script=Common). Node/ada accept it
+        // at the start or end of an RTL label (fuzz-long 2026-12-21).
+        assert!(to_ascii("\u{0640}\u{0639}").is_ok());
+        assert!(to_ascii("\u{0639}\u{0640}").is_ok());
+        assert!(to_ascii("\u{0640}").is_ok());
         // Unassigned plane
         assert!(to_ascii("\u{d71cb}").is_err());
         // OVERLINE maps to space+mark → forbidden
