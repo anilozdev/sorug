@@ -89,6 +89,23 @@ The Rust crate compiles and links C++ (`cc` build-dependency, `links = "ada-url"
 
 A crates.io search for `whatwg url` on 2026-12-12 also returned smaller parsers. They were not run through this harness. Download totals from that search response: `southstar-url` 356, `parsec-url` 90, `verilith-url` 6, `torajs-url` 2. `url-pattern` describes itself as an incomplete URL Pattern implementation and is a different API.
 
+## Honest Limits
+
+This section restates measurements already on this page and in the README. It does not add a new benchmark.
+
+| Topic | Recorded fact |
+| --- | --- |
+| WHATWG fixtures (2026-12-19 run) | sorug 987/987 and 87/87; ada-url 4.0.0 the same; url 2.5.9 928/987 and 80/87 |
+| `unsafe` in published parser `src/` | sorug 0 lines (`forbid`); url 1 line; ada-url 81 lines plus C++ |
+| `no_std` | sorug: `default-features = false`, no C toolchain. ada-url `no_std` still links the native library |
+| MSRV | sorug `1.85`; url `1.63`; ada-url has no `rust-version` field (edition 2024) |
+| crates.io snapshot 2026-12-12 | sorug 3,088 downloads / 0 reverse deps; url 1,197,917,693 / 19,612; ada-url 544,435 / 7 |
+| Parse errors | sorug: `Failure`, `InputTooLong`. url: 10 variants |
+| Speed | README Criterion table is 2026-08-07 and machine-specific; 1.0 freezes new perf work |
+| Release | sorug is 0.6.7; 1.0 waits on [1.0-gate.md](1.0-gate.md) |
+
+`url` is the better fit when an existing stack already depends on it, when MSRV 1.63 matters, or when callers match specific `ParseError` variants. ada-url matches this fixture set and is the Node.js parser; the Rust crate still builds C++.
+
 ## Speed
 
 This document does not report a new benchmark. The README's Criterion table is from 2026-08-07 and is labeled there as machine-specific. The [1.0 gate](1.0-gate.md) freezes performance work, so this comparison does not re-time the parsers.

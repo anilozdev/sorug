@@ -1,6 +1,6 @@
 # sorug
 
-> Zero-copy WHATWG URL parser for Rust 2024. Library crate forbids unsafe, supports `no_std` + `alloc`, and vendors Unicode 17.0.0 for IDNA. MSRV 1.85. Current crate version 0.6.7. Pre-1.0: no new public API.
+> Zero-copy WHATWG URL parser for Rust 2024. Library crate forbids unsafe, supports `no_std` + `alloc`, and vendors Unicode 17.0.0 for IDNA. MSRV 1.85. Current crate version 0.6.7. Pre-1.0: no new public API. Not a rust-url drop-in, not URLPattern, not 1.0. Honest limits: README § Honest Limits and docs/comparison.md.
 
 Base URL: https://raw.githubusercontent.com/anilozdev/sorug/main/
 
@@ -155,8 +155,8 @@ assert_eq!(back.as_str(), "https://example.com/api");
 
 ## Docs
 
-- [README](README.md): install, features, status, and the 1.0 freeze checklist
-- [Comparison](docs/comparison.md): measured WPT scores versus `url` 2.5.9 and `ada-url` 4.0.0, plus MSRV, unsafe, no_std, IDNA, and FFI
+- [README](README.md): install, features, status, “What sorug is NOT”, Honest Limits, and the 1.0 freeze checklist
+- [Comparison](docs/comparison.md): measured WPT scores versus `url` 2.5.9 and `ada-url` 4.0.0, plus MSRV, unsafe, no_std, IDNA, FFI, and Honest Limits
 - [Cookbook](docs/cookbook.md): recipes and the rust-url migration table
 - [1.0 gate](docs/1.0-gate.md): reliability freeze; no new public API and no performance work before 1.0
 - [API audit](docs/api-audit.md): locked public surface
