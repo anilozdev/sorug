@@ -127,6 +127,10 @@ fn documented_wpt_counts_match_in_tree_fixtures() {
         gate.contains(&format!("**{setters}/{setters}**")),
         "docs/1.0-gate.md setters count must match {setters}/{setters}"
     );
+    assert!(
+        gate.contains(&format!("**{toascii}/{toascii}**")),
+        "docs/1.0-gate.md toascii count must match {toascii}/{toascii}"
+    );
 }
 
 #[test]

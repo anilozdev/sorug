@@ -831,6 +831,38 @@ fn arabic_tatweel_check_bidi_fuzz_long_2026_12_21() {
     }
 }
 
+/// Oracle split recorded 2026-12-25: Node 22 `domainToASCII` rejects Sidetic
+/// `U+10940` and Garay `U+10D70` singleton labels; ada-url 4 accepts them as
+/// UCD 17 `valid`. Lock the current ada-aligned hrefs. See
+/// `docs/differential-allowlist.md`. Parser behavior is unchanged.
+#[test]
+fn sidetic_garay_singleton_labels_match_ada_2026_12_25() {
+    for input in [
+        "http://\u{10940}.example/",
+        "http://\u{10D70}.example/",
+        "http://\u{10F70}.example/",
+    ] {
+        assert_matches_ada(input);
+        assert!(
+            parse_no_panic(input).is_ok(),
+            "UCD 17 valid singleton must stay accepted with ada: {}",
+            input.escape_default()
+        );
+    }
+    for input in [
+        "http://\u{10A85}\u{10945}.example/",
+        "http://\u{10A85}\u{10D85}.example/",
+        "http://\u{10A85}\u{10F85}.example/",
+    ] {
+        assert_matches_ada(input);
+        assert!(
+            parse_no_panic(input).is_err(),
+            "historic RTL mix must stay rejected with ada: {}",
+            input.escape_default()
+        );
+    }
+}
+
 /// Daily fuzz-smoke 2026-08-08 (post-ACE fix recheck): long host with percent-encoded
 /// non-ASCII (`%C3%A9`) must ACE-encode under `beStrict = false` (ada/servo agree).
 #[test]

@@ -58,6 +58,21 @@ Opposite direction (sorug ok / servo err) is also allowlisted when rust-url ICU
 rejects ACE that WHATWG `beStrict=false` keeps — see harness `is_idna_error` +
 `host_has_ace_label`.
 
+### Oracle split (not a parser change)
+
+Measured 2026-12-25. Node `v22.24.0` (`process.versions.unicode` = 17.0, ICU
+78.3) `domainToASCII` **rejects** singleton labels `U+10940` (Sidetic) and
+`U+10D70` (Garay). ada-url 4.0.0, rust-url 2.5.9, and sorug **accept** those
+labels and ACE-encode them. Mixes of Old North Arabian with Sidetic / Garay /
+Old Uyghur are rejected by Node, ada, and sorug. Old Uyghur `U+10F70` is
+accepted by Node, including a Latin mix.
+
+WPT `toascii.json` does not cover these labels. Hierarchy prefers WPT, then
+Node, then ada. Until WPT or WHATWG records a required reject, sorug stays
+aligned with UCD 17 `valid` + ada. Do not “fix” this toward Node in a drive-by
+PR: that would be a correctness behavior change and would restart the fuzz
+clocks.
+
 ## Not allowlisted (must fix)
 
 | Class | Action |
@@ -77,6 +92,7 @@ rejects ACE that WHATWG `beStrict=false` keeps — see harness `is_idna_error` +
 
 | Regression test | Source |
 | --- | --- |
+| `sidetic_garay_singleton_labels_match_ada_2026_12_25` | oracle split: Node 22 rejects Sidetic/Garay singletons; ada/sorug accept |
 | `arabic_tatweel_check_bidi_fuzz_long_2026_12_21` | long: U+0640 TATWEEL (Script=Common, Bidi=AL) failed CheckBidi start/end |
 | `kana_digraph_uts46_map_fuzz_smoke_2026_11_04` | smoke: U+309F / U+30FF were simple-identity (skipped UTS #46 map) |
 | `ace_label_with_percent_zwsp` / `tab_forms_ace_then_percent_zwsp` | fuzz-long 2026-11-30: ACE + `%E2%80%8B` (U+200B); rust-url accepts |

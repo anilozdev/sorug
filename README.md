@@ -207,7 +207,7 @@ Do **not** cut 1.0 until reliability gates hold. **1.0 = trust proof**, not a pe
 
 - [x] Public surface audit signed off: `Url<'a>` lifetime, `Backing` stays public/advanced, `State` stays `doc(hidden)`, `ParseError` stays two variants — [docs/api-audit.md](docs/api-audit.md) (2026-08-07).
 - [x] rust-url migration notes complete (`host` vs `host_parsed`, port setters, origins, lifetimes) — see [docs/cookbook.md](docs/cookbook.md).
-- [ ] WPT parser + setters 100% on current fixtures; **≥30d** daily fuzz-smoke + **≥8w** weekly long fuzz green; no serious `wpt-freshness` regressions (ordinary upstream test adds do not reset the clock).
+- [ ] WPT parser + setters + toascii 100% on current fixtures; **≥30d** daily fuzz-smoke + **≥8w** weekly long fuzz green; no serious `wpt-freshness` regressions (ordinary upstream test adds do not reset the clock).
 - [ ] CHANGELOG + docs.rs + Trusted Publishing ready for the freeze cut; FFI stays `publish = false` — verify again at freeze time.
 
 **Not goals for 1.0:** historical non-WHATWG quirk parity; trading `forbid(unsafe_code)` for micro-wins; adding ICU/`idna` crates; expanding `ParseError`; hiding `Backing`; URLPattern / RFC3986 modes / `unsafe` escape hatches.
