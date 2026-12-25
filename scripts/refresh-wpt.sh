@@ -20,6 +20,7 @@ curl -fsSL -o "$DEST/toascii.json" "${BASE}/toascii.json"
 
 echo "Done. Checklist:"
 echo "  1. cargo test --test wpt --test wpt_setters --test wpt_toascii"
+echo "     (build.rs restores any missing fixture, including tests/toascii.json)"
 echo "  2. cargo test"
 echo "  3. Commit fixture updates together with any harness fixes"
 echo "  4. Update WPT badge counts in README if totals change"

@@ -19,6 +19,9 @@ const WPT_URL: &str = "https://raw.githubusercontent.com/web-platform-tests/wpt/
 const WPT_PATH: &str = "tests/urltestdata.json";
 const WPT_SETTERS_URL: &str = "https://raw.githubusercontent.com/web-platform-tests/wpt/master/url/resources/setters_tests.json";
 const WPT_SETTERS_PATH: &str = "tests/setters_tests.json";
+const WPT_TOASCII_URL: &str =
+    "https://raw.githubusercontent.com/web-platform-tests/wpt/master/url/resources/toascii.json";
+const WPT_TOASCII_PATH: &str = "tests/toascii.json";
 
 const UCD_DIR: &str = "data/ucd";
 const OVERLAY_PATH: &str = "data/idna_overlay.txt";
@@ -88,6 +91,7 @@ const LTR_SCRIPTS: &[&str] = &["Latin", "Greek", "Cyrillic", "Coptic", "Glagolit
 fn main() {
     ensure_wpt_fixture(WPT_PATH, WPT_URL);
     ensure_wpt_fixture(WPT_SETTERS_PATH, WPT_SETTERS_URL);
+    ensure_wpt_fixture(WPT_TOASCII_PATH, WPT_TOASCII_URL);
     generate_idna_tables();
 }
 

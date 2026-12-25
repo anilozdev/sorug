@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 1.0 gate and fixture restore now treat WPT `toascii.json` as a first-class
+  freeze input (87/87), matching the README badge. `build.rs` downloads the
+  file when it is missing, the same way it already restores parser and setter
+  fixtures.
+- Document the 2026-12-25 Node 22 vs ada-url 4 split on Sidetic / Garay
+  singleton IDNA labels. Parser behavior is unchanged; regression lock in
+  `tests/fuzz_regressions.rs`.
+
 - WPT parser fixture count is 987/987 after the 2026-12-15 `urltestdata.json`
   refresh. README badges, `docs/1.0-gate.md`, and the measured comparison now
   match the in-tree fixtures (`url` 2.5.9 scores 928/987 on the same set).
