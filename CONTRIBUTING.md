@@ -33,7 +33,8 @@ cargo build
 Run the full suite (unit tests, WPT, comprehensive validation):
 
 ```bash
-cargo test
+cargo test                 # unit + integration + doctests
+cargo test --doc           # rustdoc examples only
 ```
 
 WPT only (`tests/urltestdata.json`):

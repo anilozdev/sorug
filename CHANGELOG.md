@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- CI now runs `cargo test --doc --workspace --all-features`. `--all-targets`
+  skips rustdoc examples, so the public `PathSegmentsMut` and `QueryPairsMut`
+  doctests were previously unchecked on the merge gate.
 - 1.0 gate and fixture restore now treat WPT `toascii.json` as a first-class
   freeze input (87/87), matching the README badge. `build.rs` downloads the
   file when it is missing, the same way it already restores parser and setter

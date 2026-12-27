@@ -232,6 +232,7 @@ Optional C bindings live in [`ffi/`](ffi/) (`sorug-ffi`, workspace member, **not
 ```bash
 cargo test                 # unit + integration (incl. WPT + comprehensive validation)
 cargo test --all-features  # includes serde / http
+cargo test --doc           # rustdoc examples (`PathSegmentsMut`, `QueryPairsMut`)
 cargo test --workspace     # includes sorug-ffi
 cargo test --test api_maturity       # Hash/Ord, getters, query_pairs, set_port
 cargo test --test path_segments_mut  # PathSegmentsMut vs rust-url
