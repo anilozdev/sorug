@@ -31,6 +31,10 @@ jobs:
         run: cargo test --all-targets
       - name: Test (all features)
         run: cargo test --all-targets --all-features
+      # `--all-targets` skips rustdoc examples. Keep the two public-API
+      # doctests (`PathSegmentsMut`, `QueryPairsMut`) on the merge gate.
+      - name: Doctests
+        run: cargo test --doc --workspace --all-features
       - name: Test no_std + alloc (lib)
         run: cargo test --lib --no-default-features
       - name: Check no_std + alloc
