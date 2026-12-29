@@ -47,3 +47,17 @@ jobs:
             -max_total_time=60 \
             -max_len=4096 \
             -rss_limit_mb=2048
+      # Crash reproducers live under fuzz/artifacts/. Upload them when smoke
+      # fails so the 1.0 clock triage can start from the saved input, matching
+      # the weekly long-fuzz artifact path. Parser and fuzz duration stay the
+      # same, so this does not reset the green windows.
+      - name: Upload crash artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-smoke-artifacts
+          path: |
+            fuzz/artifacts/
+            fuzz/corpus/
+          if-no-files-found: ignore
+          retention-days: 14
