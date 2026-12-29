@@ -14,7 +14,7 @@ IDNA membership comes from vendored UCD (`data/ucd/`) + `data/idna_overlay.txt` 
 
 ## Run
 
-Daily CI smoke: [`.github/workflows/fuzz-smoke.yml`](../.github/workflows/fuzz-smoke.yml) (60s each target).
+Daily CI smoke: [`.github/workflows/fuzz-smoke.yml`](../.github/workflows/fuzz-smoke.yml) (60s each target; crash artifacts uploaded on failure).
 
 Weekly long run: [`.github/workflows/fuzz-long.yml`](../.github/workflows/fuzz-long.yml) (30m each target; corpus artifacts uploaded).
 
@@ -46,7 +46,7 @@ Mutation target (`url_mutate_fuzz`) applies setters / `join` / path+query mutato
 
 | Cadence | Workflow | Expectation |
 | --- | --- | --- |
-| Daily | [`fuzz-smoke.yml`](../.github/workflows/fuzz-smoke.yml) | Both targets 60s, exit 0 |
+| Daily | [`fuzz-smoke.yml`](../.github/workflows/fuzz-smoke.yml) | Both targets 60s, exit 0; triage uploaded crash artifacts on failure |
 | Weekly | [`fuzz-long.yml`](../.github/workflows/fuzz-long.yml) | 30m each; triage uploaded corpus/artifacts |
 | Weekly | [`wpt-freshness.yml`](../.github/workflows/wpt-freshness.yml) | Green suites; no open `wpt-freshness` issues |
 

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Daily `fuzz-smoke` uploads `fuzz/artifacts/` and `fuzz/corpus/` when a run
+  fails, so a 1.0-clock crash can be reproduced from the saved input. Parser
+  behavior and fuzz duration are unchanged.
 - CI now runs `cargo test --doc --workspace --all-features`. `--all-targets`
   skips rustdoc examples, so the public `PathSegmentsMut` and `QueryPairsMut`
   doctests were previously unchecked on the merge gate.
