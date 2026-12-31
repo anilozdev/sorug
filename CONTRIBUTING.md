@@ -35,6 +35,7 @@ Run the full suite (unit tests, WPT, comprehensive validation):
 ```bash
 cargo test                 # unit + integration + doctests
 cargo test --doc           # rustdoc examples only
+cargo test --lib --no-default-features  # no_std + alloc lib tests
 ```
 
 WPT only (`tests/urltestdata.json`):
@@ -51,7 +52,7 @@ cargo test --test comprehensive_validation
 
 All of the above must pass before a PR is mergeable. If you intentionally diverge from rust-url on a WPT-correct edge case, document it in the differential allowlist (see `tests/comprehensive_validation.rs`) and explain why in the PR.
 
-CI also runs [`cargo-semver-checks`](https://github.com/obi1kenobi/cargo-semver-checks) against the latest crates.io release of `sorug`. Pre-1.0, do not add public API; accidental breaking changes must be called out in the changelog.
+CI also runs [`cargo-semver-checks`](https://github.com/obi1kenobi/cargo-semver-checks) against the latest crates.io release of `sorug`. The same merge gate re-runs daily on `main` so idle freeze days still pick up `stable` / advisory drift. Pre-1.0, do not add public API; accidental breaking changes must be called out in the changelog.
 
 ```bash
 cargo semver-checks --package sorug --all-features
