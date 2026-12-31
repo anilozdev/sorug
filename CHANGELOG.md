@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- CI merge gate now also runs on a daily schedule (`08:00` UTC) against `main`,
+  so clippy, MSRV, semver-checks, cargo-deny, and wasm stay checked on idle
+  freeze days. Parser behavior is unchanged.
 - Daily `fuzz-smoke` uploads `fuzz/artifacts/` and `fuzz/corpus/` when a run
   fails, so a 1.0-clock crash can be reproduced from the saved input. Parser
   behavior and fuzz duration are unchanged.

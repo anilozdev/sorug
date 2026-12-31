@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Re-run the merge gate on idle `main` days. The 1.0 freeze can sit without
+  # pushes while `stable` / advisory DBs move; fuzz workflows do not cover
+  # clippy, MSRV, semver-checks, cargo-deny, or wasm. Parser unchanged.
+  schedule:
+    - cron: "0 8 * * *"
   # WPT freshness commits with the default token, which does not emit `push`.
   # That workflow dispatches this one after a fixture commit lands on main.
   workflow_dispatch:

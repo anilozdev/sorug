@@ -237,6 +237,7 @@ cargo test --workspace     # includes sorug-ffi
 cargo test --test api_maturity       # Hash/Ord, getters, query_pairs, set_port
 cargo test --test path_segments_mut  # PathSegmentsMut vs rust-url
 cargo check --no-default-features  # no_std + alloc
+cargo test --lib --no-default-features  # no_std + alloc lib tests
 cargo test --test wpt      # WPT urltestdata only
 cargo test --test wpt_setters  # WPT setters_tests only
 cargo bench                # Criterion vs ada-url and servo/url
