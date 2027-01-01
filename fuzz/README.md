@@ -14,7 +14,7 @@ IDNA membership comes from vendored UCD (`data/ucd/`) + `data/idna_overlay.txt` 
 
 ## Run
 
-Daily CI smoke: [`.github/workflows/fuzz-smoke.yml`](../.github/workflows/fuzz-smoke.yml) (60s each target; crash artifacts uploaded on failure).
+Daily CI smoke: [`.github/workflows/fuzz-smoke.yml`](../.github/workflows/fuzz-smoke.yml) (60s each target; 30-minute job timeout; crash artifacts uploaded on failure).
 
 Weekly long run: [`.github/workflows/fuzz-long.yml`](../.github/workflows/fuzz-long.yml) (30m each target; corpus artifacts uploaded).
 
