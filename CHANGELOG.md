@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- CI, fuzz-smoke, WPT freshness, and the informational bench job now set
+  `timeout-minutes`, and pull-request CI / fuzz-smoke runs cancel when a newer
+  commit lands. A hung nightly or `cargo-fuzz` install fails the day instead of
+  sitting until GitHub's 6-hour default. Parser behavior is unchanged.
+- The MSRV job now also runs `cargo test -p sorug-ffi` on Rust 1.85. Library
+  `cargo test` stays on stable: `ada-url` 4.0.0's `build.rs` uses let-chains
+  that rustc 1.85 rejects. The declared library MSRV is still compile-checked.
 - CI merge gate now also runs on a daily schedule (`08:00` UTC) against `main`,
   so clippy, MSRV, semver-checks, cargo-deny, and wasm stay checked on idle
   freeze days. Parser behavior is unchanged.

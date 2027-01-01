@@ -17,8 +17,9 @@ Pull requests that trade these principles for micro-benchmarks will be declined.
 
 Requirements:
 
-- Rust **1.85+** (see `rust-version` in `Cargo.toml`)
-- A recent stable toolchain (`rustup update stable`)
+- Rust **1.85+** (see `rust-version` in `Cargo.toml`) for the library
+- A recent stable toolchain (`rustup update stable`) for `cargo test` — the
+  ada-url 4 oracle does not compile on 1.85
 
 Clone and build:
 
@@ -52,7 +53,7 @@ cargo test --test comprehensive_validation
 
 All of the above must pass before a PR is mergeable. If you intentionally diverge from rust-url on a WPT-correct edge case, document it in the differential allowlist (see `tests/comprehensive_validation.rs`) and explain why in the PR.
 
-CI also runs [`cargo-semver-checks`](https://github.com/obi1kenobi/cargo-semver-checks) against the latest crates.io release of `sorug`. The same merge gate re-runs daily on `main` so idle freeze days still pick up `stable` / advisory drift. Pre-1.0, do not add public API; accidental breaking changes must be called out in the changelog.
+CI also runs [`cargo-semver-checks`](https://github.com/obi1kenobi/cargo-semver-checks) against the latest crates.io release of `sorug`. The same merge gate re-runs daily on `main` so idle freeze days still pick up `stable` / advisory drift. Merge-gate and fuzz-smoke jobs have timeouts so a hung runner fails instead of sitting until GitHub's default. The MSRV job compile-checks the library on 1.85 and runs `sorug-ffi` tests there; full `cargo test` stays on stable because the ada-url oracle needs a newer rustc. Pre-1.0, do not add public API; accidental breaking changes must be called out in the changelog.
 
 ```bash
 cargo semver-checks --package sorug --all-features

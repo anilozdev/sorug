@@ -16,6 +16,13 @@ on:
 permissions:
   contents: read
 
+# Daily smoke is a 1.0 clock input. Cap a hung nightly / cargo-fuzz install
+# well below GitHub's 6-hour default so a stuck run fails the day instead of
+# sitting unnoticed. Parser and fuzz duration stay the same.
+concurrency:
+  group: fuzz-smoke-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   CARGO_TERM_COLOR: always
 
@@ -23,6 +30,7 @@ jobs:
   smoke:
     name: fuzz-smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@nightly

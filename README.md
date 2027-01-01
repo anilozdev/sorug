@@ -197,7 +197,7 @@ sorug = { git = "https://github.com/hocestnonsatis/sorug" }
 ### Semver and MSRV policy
 
 - **0.x:** Breaking changes allowed in minor bumps (`0.N → 0.N+1`) when called out in [CHANGELOG.md](CHANGELOG.md). Additive APIs may land in patch or minor.
-- **MSRV:** Declared in `Cargo.toml` as `rust-version` (currently **1.85**). MSRV bumps are **minor** in 0.x (documented in the changelog); CI verifies the declared toolchain.
+- **MSRV:** Declared in `Cargo.toml` as `rust-version` (currently **1.85**). MSRV bumps are **minor** in 0.x (documented in the changelog); CI compile-checks the library on that toolchain and runs `sorug-ffi` tests there. Full `cargo test` uses stable because the ada-url oracle does not compile on 1.85.
 - **Features:** `std` (default), `serde`, `http` (implies `std`). Disabling `std` is supported (`no_std` + `alloc`).
 - **FFI:** `sorug-ffi` is **not** on crates.io; ABI may change with the workspace version. Prefer GitHub Release binaries pinned to a tag.
 

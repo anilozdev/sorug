@@ -9,6 +9,12 @@ on:
 permissions:
   contents: read
 
+# Weekly long already has a 90-minute job timeout. Do not cancel an in-flight
+# scheduled run: that week is a 1.0 clock input.
+concurrency:
+  group: fuzz-long-${{ github.ref }}
+  cancel-in-progress: false
+
 env:
   CARGO_TERM_COLOR: always
 
